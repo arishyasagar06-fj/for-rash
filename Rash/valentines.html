@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta property="og:title" content="A Special Surprise for Rash ❤️">
+    <meta property="og:description" content="Tap to open your Matcha-Strawberry Valentine's Letter!">
+    <title>For My Rash ❤️</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Playfair+Display:italic,wght@0,400;1,700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --matcha-green: #acc6aa;
+            --soft-sage: #e8f0e7;
+            --strawberry-pink: #ffb7c5;
+            --cream-white: #fffdfa;
+            --deep-matcha: #5a7a58;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--soft-sage);
+            font-family: 'Playfair Display', serif;
+        }
+
+        #canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+        }
+
+        .container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            perspective: 1000px;
+        }
+
+        /* Envelope Styling */
+        .envelope-wrapper {
+            position: relative;
+            width: 320px;
+            height: 220px;
+            background: var(--cream-white);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .envelope-wrapper::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            z-index: 2;
+            border-top: 130px solid #f9fdf9;
+            border-left: 160px solid transparent;
+            border-right: 160px solid transparent;
+            transform-origin: top;
+            transition: all 0.5s ease;
+        }
+
+        .heart-seal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 50px;
+            color: var(--strawberry-pink);
+            z-index: 3;
+            transition: opacity 0.5s ease;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+        }
+
+        /* The Card */
+        .card {
+            position: absolute;
+            width: 90%;
+            height: 90%;
+            background: var(--cream-white);
+            border-radius: 15px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border: 2px dashed var(--matcha-green);
+            z-index: 5;
+        }
+
+        h1.script {
+            font-family: 'Dancing Script', cursive;
+            color: var(--deep-matcha);
+            font-size: 2.2rem;
+            margin: 0;
+        }
+
+        h2 {
+            color: var(--strawberry-pink);
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 10px;
+        }
+
+        p.message {
+            color: #777;
+            font-style: italic;
+            font-size: 1.2rem;
+            margin-top: 15px;
+        }
+
+        .btn-group {
+            margin-top: 25px;
+            display: flex;
+            gap: 15px;
+        }
+
+        button {
+            padding: 12px 22px;
+            border: none;
+            border-radius: 30px;
+            background: var(--matcha-green);
+            color: white;
+            cursor: pointer;
+            font-family: 'Playfair Display', serif;
+            font-weight: bold;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(172, 198, 170, 0.4);
+        }
+
+        button.pink-btn {
+            background: var(--strawberry-pink);
+            box-shadow: 0 4px 10px rgba(255, 183, 197, 0.4);
+        }
+
+        button:hover { transform: translateY(-2px); opacity: 0.9; }
+        button:active { transform: scale(0.95); }
+
+        #kiss-emoji {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 12rem;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .fade-out { animation: mwahhEffect 1.5s forwards; }
+
+        @keyframes mwahhEffect {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+            40% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(2); }
+        }
+
+        #yt-player {
+            position: absolute;
+            width: 0;
+            height: 0;
+            border: none;
+            visibility: hidden;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas"></canvas>
+
+    <div class="container">
+        <div class="envelope-wrapper" id="envelope" onclick="openEnvelope()">
+            <div class="heart-seal" id="seal">🍓</div>
+            <div class="card" id="mainCard">
+                <h1 class="script">To my Rash,</h1>
+                <h2>Happy Valentine's Day</h2>
+                <p class="message">"I love you heaps"</p>
+                <div class="btn-group">
+                    <button class="pink-btn" onclick="event.stopPropagation(); showKiss()">💋 Kissies</button>
+                    <button onclick="event.stopPropagation(); playMusic()">🍵 Love Tunes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="kiss-emoji">💋</div>
+
+    <iframe id="yt-player" 
+            src="https://www.youtube.com/embed/7S_uS7n-B3I?enablejsapi=1&loop=1&playlist=7S_uS7n-B3I" 
+            allow="autoplay">
+    </iframe>
+
+    <script>
+        function openEnvelope() {
+            const envelope = document.getElementById('envelope');
+            const seal = document.getElementById('seal');
+            const card = document.getElementById('mainCard');
+            seal.style.opacity = '0';
+            envelope.style.background = 'transparent';
+            envelope.style.boxShadow = 'none';
+            envelope.style.cursor = 'default';
+            setTimeout(() => {
+                envelope.style.width = '360px';
+                envelope.style.height = '480px';
+                card.style.display = 'flex';
+                envelope.style.setProperty('--envelope-white', 'transparent');
+            }, 400);
+        }
+
+        function showKiss() {
+            const kiss = document.getElementById('kiss-emoji');
+            kiss.classList.remove('fade-out');
+            void kiss.offsetWidth; 
+            kiss.classList.add('fade-out');
+        }
+
+        function playMusic() {
+            const player = document.getElementById('yt-player');
+            player.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', '*');
+        }
+
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let hearts = [];
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Heart {
+            constructor(x, y, size, speed, isExplosion = false) {
+                this.x = x;
+                this.y = y;
+                this.size = size;
+                this.speed = speed;
+                this.opacity = isExplosion ? 1 : 0.6;
+                this.isExplosion = isExplosion;
+                this.velX = isExplosion ? (Math.random() - 0.5) * 8 : 0;
+                this.velY = isExplosion ? (Math.random() - 0.5) * 8 : speed;
+                // Randomly pick matcha green or strawberry pink
+                this.color = Math.random() > 0.5 ? "#acc6aa" : "#ffb7c5";
+            }
+            draw() {
+                ctx.globalAlpha = this.opacity;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.moveTo(this.x, this.y);
+                ctx.bezierCurveTo(this.x - this.size / 2, this.y - this.size / 2, this.x - this.size, this.y + this.size / 3, this.x, this.y + this.size);
+                ctx.bezierCurveTo(this.x + this.size, this.y + this.size / 3, this.x + this.size / 2, this.y - this.size / 2, this.x, this.y);
+                ctx.fill();
+            }
+            update() {
+                this.x += this.velX;
+                this.y += this.velY;
+                if (this.isExplosion) this.opacity -= 0.02;
+                if (!this.isExplosion && this.y > canvas.height) this.y = -20;
+            }
+        }
+
+        function init() {
+            for (let i = 0; i < 40; i++) {
+                hearts.push(new Heart(Math.random() * canvas.width, Math.random() * canvas.height, Math.random() * 10 + 5, Math.random() * 1.5 + 0.5));
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            hearts.forEach((heart, index) => {
+                heart.update();
+                heart.draw();
+                if (heart.opacity <= 0) hearts.splice(index, 1);
+            });
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('mousemove', (e) => {
+            if (Math.random() > 0.8) { 
+                for (let i = 0; i < 2; i++) {
+                    hearts.push(new Heart(e.clientX, e.clientY, 7, 1, true));
+                }
+            }
+        });
+        init();
+        animate();
+    </script>
+</body>
+</html>
